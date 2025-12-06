@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Play Game - HERYLL</title>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="play.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        'press-start': ['"Press Start 2P"', 'monospace'],
+                    },
+                    colors: {
+                        'retro-green': '#a8bf53',
+                        'retro-green-dark': '#8ca443',
+                        'retro-green-light': '#A7B65D',
+                        'retro-green-btn': '#83B268',
+                        'retro-green-btn-hover': '#6fa155',
+                        'retro-blue': '#4A90E2',
+                        'retro-blue-hover': '#357ABD',
+                        'error-red': '#dc2626',
+                        'success-green': '#10b981',
+                    },
+                    animation: {
+                        'fade-in': 'fadeIn 0.8s ease-in-out',
+                        'slide-up': 'slideUp 1s ease-out',
+                        'pulse-slow': 'pulse 3s infinite',
+                        'bounce-slow': 'bounce 2s infinite',
+                        'float': 'float 3s ease-in-out infinite',
+                        'game-glow': 'gameGlow 2s ease-in-out infinite',
+                        'pulse-glow': 'pulseGlow 2s infinite',
+                        'shake': 'shake 0.5s ease-in-out',
+                    },
+                    keyframes: {
+                        fadeIn: {
+                            '0%': { opacity: '0' },
+                            '100%': { opacity: '1' },
+                        },
+                        slideUp: {
+                            '0%': { transform: 'translateY(30px)', opacity: '0' },
+                            '100%': { transform: 'translateY(0)', opacity: '1' },
+                        },
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-10px)' },
+                        },
+                        gameGlow: {
+                            '0%, 100%': { boxShadow: '0 0 5px rgba(131, 178, 104, 0.5)' },
+                            '50%': { boxShadow: '0 0 20px rgba(131, 178, 104, 0.8)' },
+                        },
+                        pulseGlow: {
+                            '0%, 100%': { boxShadow: '0 0 5px rgba(74, 144, 226, 0.5)' },
+                            '50%': { boxShadow: '0 0 15px rgba(74, 144, 226, 0.8)' },
+                        },
+                        shake: {
+                            '0%, 100%': { transform: 'translateX(0)' },
+                            '10%, 30%, 50%, 70%, 90%': { transform: 'translateX(-5px)' },
+                            '20%, 40%, 60%, 80%': { transform: 'translateX(5px)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+
+<body class="font-press-start bg-retro-green">
+    <header>
+        <nav class="sticky top-0 z-50">
+            <div class="wrapper">
+                <div class="logo">
+                    <a href="../../index.html" class="transition-all duration-300 hover:scale-105">HERYLL</a>
+                </div>
+                <div class="menu">
+                    <ul>
+                        <li><a href="../../index.html" class="transition-all duration-300 hover:text-retro-green-btn">HOME</a></li>
+                        <li><a href="../tutorial/tutorial.html" class="transition-all duration-300 hover:text-retro-green-btn">TUTORIAL</a></li>
+                        <li><a href="../features/FeaturesPage.html" class="transition-all duration-300 hover:text-retro-green-btn">FEATURES</a></li>
+                        <li><a href="../about/about.html" class="transition-all duration-300 hover:text-retro-green-btn">ABOUT</a></li>
+                        <li><a href="#" id="loginTab" class="transition-all duration-300 hover:text-retro-blue transform hover:scale-105">LOGIN</a></li>
+                        <li><a href="../play/play.html" class="btn-play transition-all duration-300 hover:scale-105">PLAY</a></li>
+                    </ul>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Auth Modal -->
+    <div id="authModal" class="modal-overlay">
+        <div class="modal-content">
+            <button class="close-modal" id="closeModal">&times;</button>
+            
+            <div class="auth-tabs">
+                <button class="auth-tab active" data-tab="login">LOGIN</button>
+                <button class="auth-tab" data-tab="signup">SIGN UP</button>
+            </div>
+            
+            <!-- Login Form -->
+            <div id="loginForm" class="auth-form">
+                <h2 class="text-center text-lg mb-6">WELCOME BACK!</h2>
+                <div id="loginError" class="error-message" style="display: none;"></div>
+                <div class="form-group">
+                    <label for="loginEmail">EMAIL</label>
+                    <input type="email" id="loginEmail" placeholder="Enter your email" required>
+                </div>
+                <div class="form-group">
+                    <label for="loginPassword">PASSWORD</label>
+                    <input type="password" id="loginPassword" placeholder="Enter password" required>
+                </div>
+                <button class="auth-btn" id="submitLogin">LOGIN</button>
+                <div class="switch-auth">
+                    Don't have an account? <span id="switchToSignup">Sign Up</span>
+                </div>
+            </div>
+            
+            <!-- Sign Up Form -->
+            <div id="signupForm" class="auth-form" style="display: none;">
+                <h2 class="text-center text-lg mb-6">CREATE ACCOUNT</h2>
+                <div id="signupError" class="error-message" style="display: none;"></div>
+                <div id="signupSuccess" class="success-message" style="display: none;"></div>
+                <div class="form-group">
+                    <label for="signupUsername">USERNAME</label>
+                    <input type="text" id="signupUsername" placeholder="Choose username" required>
+                </div>
+                <div class="form-group">
+                    <label for="signupEmail">EMAIL</label>
+                    <input type="email" id="signupEmail" placeholder="Enter valid email (must contain @)" required>
+                </div>
+                <div class="form-group">
+                    <label for="signupPassword">PASSWORD</label>
+                    <input type="password" id="signupPassword" placeholder="Create password (min 6 chars)" required>
+                </div>
+                <div class="form-group">
+                    <label for="confirmPassword">CONFIRM PASSWORD</label>
+                    <input type="password" id="confirmPassword" placeholder="Confirm password" required>
+                </div>
+                <button class="auth-btn" id="submitSignup">CREATE ACCOUNT</button>
+                <div class="switch-auth">
+                    Already have an account? <span id="switchToLogin">Login</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <section class="hero">
+        <h1 class="hero-title animate-slide-up">HERYLL</h1>
+        <p class="hero-sub animate-slide-up delay-300">Save stray cats and become hero</p>
+        <div class="absolute bottom-10 left-1/2 transform -translate-x-1/2 animate-bounce-slow">
+            <i class="fas fa-chevron-down text-white text-2xl"></i>
+        </div>
+    </section>
+
+    <section class="main">
+        <h2 class="main-title">PLAYING NOW</h2>
+        <div class="white-box transition-all duration-500 hover:scale-105">
+            <div id="game-container" class="w-full h-full flex items-center justify-center bg-gradient-to-br from-gray-100 to-gray-200 rounded-lg relative overflow-hidden">
+                <div id="login-required" class="absolute inset-0 bg-white bg-opacity-90 flex flex-col items-center justify-center z-20">
+                    <i class="fas fa-lock text-4xl text-retro-blue mb-4"></i>
+                    <h3 class="text-lg mb-2">LOGIN REQUIRED</h3>
+                    <p class="text-sm text-gray-600 mb-4">Please login or create an account to play</p>
+                    <button id="loginToPlay" class="auth-btn w-auto px-6">LOGIN / SIGN UP</button>
+                </div>
+                
+                <div id="loading-screen" class="absolute inset-0 bg-white bg-opacity-90 flex flex-col items-center justify-center z-10" style="display: none;">
+                    <div class="animate-spin rounded-full h-16 w-16 border-b-2 border-retro-green-btn mb-4"></div>
+                    <p class="text-sm text-gray-600 animate-pulse">Loading Game Assets...</p>
+                </div>
+                <div id="prompt" style="
+                    position: absolute;
+                    top: 20px;
+                    left: 20px;
+                    font-size: 20px;
+                    color: white;
+                    font-weight: bold;
+                    text-shadow: 2px 2px 5px black;
+                "></div>
+        
+                <!-- Game Canvas -->
+                <canvas id= "gameCanvas" class="animate-fade-in delay-500"></canvas>
+
+         
+                
+                <div id="controls-info" class="absolute bottom-4 left-4 bg-black bg-opacity-70 text-white p-3 rounded-lg text-xs animate-slide-up delay-700" style="display: none;">
+                    <p class="mb-1">W A D S : Move</p>
+                    <p class="mb-1">SPACE : Jump</p>
+                    <p>ESC : Pause</p>
+                </div>
+                <!-- Win Modal -->
+                <div id="winModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+                    <div class="bg-white p-6 rounded-lg shadow-lg text-center max-w-sm">
+                        <h2 class="text-2xl font-bold mb-4">Selamat!</h2>
+                        <p class="mb-6">Semua kucing berhasil diselamatkan!</p>
+                        <button id="closeWinModal" class="bg-retro-green-btn hover:bg-retro-green-btn-hover text-white px-4 py-2 rounded-lg">SELESAI</button>
+                    </div>
+                </div>
+
+            </div>
+            
+            <script>
+                // Check login status on page load
+                window.addEventListener('load', () => {
+                    const isLoggedIn = localStorage.getItem('heryll_loggedIn');
+                    const username = localStorage.getItem('heryll_username');
+                    
+                    if (isLoggedIn === 'true' && username) {
+                        // User is logged in, show game
+                        document.getElementById('login-required').style.display = 'none';
+                        document.getElementById('loading-screen').style.display = 'flex';
+                        document.getElementById('gameCanvas').style.display = 'block';
+                        document.getElementById('controls-info').style.display = 'block';
+                        loginTab.innerHTML = `<i class="fas fa-user mr-2"></i>${username.toUpperCase()}`;
+                        
+                        // Simulate game loading
+                        setTimeout(() => {
+                            document.getElementById('loading-screen').style.display = 'none';
+                        }, 2000);
+                    } else {
+                        // User not logged in
+                        document.getElementById('login-required').style.display = 'flex';
+                    }
+                });
+            </script>
+        </div>
+        
+        <div class="game-stats mt-8 max-w-4xl mx-auto px-4">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="bg-white rounded-lg p-4 shadow-md transition-all duration-300 hover:shadow-xl animate-slide-up delay-100">
+                    <div class="flex items-center justify-center mb-2">
+                        <i class="fas fa-cat text-retro-green-btn text-2xl mr-2"></i>
+                        <span class="text-lg font-bold">Cats Saved</span>
+                    </div>
+                    <p id="catsSaved" class="text-3xl text-retro-green-btn font-bold">0</p>
+                </div>
+                <div class="bg-white rounded-lg p-4 shadow-md transition-all duration-300 hover:shadow-xl animate-slide-up delay-300">
+                    <div class="flex items-center justify-center mb-2">
+                        <i class="fas fa-clock text-retro-green-btn text-2xl mr-2"></i>
+                        <span class="text-lg font-bold">Time Played</span>
+                    </div>
+                    <p id="timePlayed" class="text-3xl text-retro-green-btn font-bold">00:00</p>
+                </div>
+                <div class="bg-white rounded-lg p-4 shadow-md transition-all duration-300 hover:shadow-xl animate-slide-up delay-500">
+                    <div class="flex items-center justify-center mb-2">
+                        <i class="fas fa-trophy text-retro-green-btn text-2xl mr-2"></i>
+                        <span class="text-lg font-bold">Level</span>
+                    </div>
+                    <p id="currentLevel" class="text-3xl text-retro-green-btn font-bold">1</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer class="footer">
+        <p class="copy">Copyright © 2025. HERYLL Team.</p>
+    </footer>
+
+    
+    <script src="../data/collisions.js"></script>
+    <script src="../data/kucingData.js"></script>
+    <script src="../scripts/classes.js"></script>
+    <script type="module" src="../scripts/game.js"></script>
+    <script src="../scripts/counter.js"></script>
+    <script src="../scripts/main.js"></script>
+    <!-- Tambahkan script untuk auth modal -->
+    <script>
+        // In-memory user database (simulate backend)
+        let usersDatabase = JSON.parse(localStorage.getItem('heryll_users')) || [];
+
+        // DOM Elements
+        const authModal = document.getElementById('authModal');
+        const loginTab = document.getElementById('loginTab');
+        const closeModal = document.getElementById('closeModal');
+        const authTabs = document.querySelectorAll('.auth-tab');
+        const loginForm = document.getElementById('loginForm');
+        const signupForm = document.getElementById('signupForm');
+        const switchToSignup = document.getElementById('switchToSignup');
+        const switchToLogin = document.getElementById('switchToLogin');
+        const submitLogin = document.getElementById('submitLogin');
+        const submitSignup = document.getElementById('submitSignup');
+        const loginToPlay = document.getElementById('loginToPlay');
+
+        // Helper functions
+        function showError(elementId, message) {
+            const errorElement = document.getElementById(elementId);
+            errorElement.textContent = message;
+            errorElement.style.display = 'block';
+            errorElement.classList.add('animate-shake');
+            
+            setTimeout(() => {
+                errorElement.classList.remove('animate-shake');
+            }, 500);
+        }
+
+        function hideError(elementId) {
+            const errorElement = document.getElementById(elementId);
+            errorElement.style.display = 'none';
+        }
+
+        function showSuccess(elementId, message) {
+            const successElement = document.getElementById(elementId);
+            successElement.textContent = message;
+            successElement.style.display = 'block';
+        }
+
+        function hideSuccess(elementId) {
+            const successElement = document.getElementById(elementId);
+            successElement.style.display = 'none';
+        }
+
+        function isValidEmail(email) {
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            return emailRegex.test(email);
+        }
+
+        // Open modal when login tab is clicked
+        loginTab.addEventListener('click', (e) => {
+            e.preventDefault();
+            authModal.style.display = 'block';
+            document.body.style.overflow = 'hidden';
+        });
+
+        // Open modal when login to play button is clicked
+        loginToPlay.addEventListener('click', (e) => {
+            e.preventDefault();
+            authModal.style.display = 'block';
+            document.body.style.overflow = 'hidden';
+        });
+
+        // Close modal
+        closeModal.addEventListener('click', () => {
+            authModal.style.display = 'none';
+            document.body.style.overflow = 'auto';
+            // Reset forms
+            hideError('loginError');
+            hideError('signupError');
+            hideSuccess('signupSuccess');
+        });
+
+        // Close modal when clicking outside
+        authModal.addEventListener('click', (e) => {
+            if (e.target === authModal) {
+                authModal.style.display = 'none';
+                document.body.style.overflow = 'auto';
+                // Reset forms
+                hideError('loginError');
+                hideError('signupError');
+                hideSuccess('signupSuccess');
+            }
+        });
+
+        // Switch between login and signup tabs
+        authTabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                authTabs.forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+                
+                const tabType = tab.getAttribute('data-tab');
+                if (tabType === 'login') {
+                    loginForm.style.display = 'block';
+                    signupForm.style.display = 'none';
+                    hideError('loginError');
+                    hideError('signupError');
+                    hideSuccess('signupSuccess');
+                } else {
+                    loginForm.style.display = 'none';
+                    signupForm.style.display = 'block';
+                    hideError('loginError');
+                    hideError('signupError');
+                    hideSuccess('signupSuccess');
+                }
+            });
+        });
+
+        // Switch to signup from login form link
+        switchToSignup.addEventListener('click', () => {
+            authTabs.forEach(t => t.classList.remove('active'));
+            document.querySelector('[data-tab="signup"]').classList.add('active');
+            loginForm.style.display = 'none';
+            signupForm.style.display = 'block';
+            hideError('loginError');
+            hideError('signupError');
+            hideSuccess('signupSuccess');
+        });
+
+        // Switch to login from signup form link
+        switchToLogin.addEventListener('click', () => {
+            authTabs.forEach(t => t.classList.remove('active'));
+            document.querySelector('[data-tab="login"]').classList.add('active');
+            signupForm.style.display = 'none';
+            loginForm.style.display = 'block';
+            hideError('loginError');
+            hideError('signupError');
+            hideSuccess('signupSuccess');
+        });
+
+        // Login form submission
+        submitLogin.addEventListener('click', () => {
+            const email = document.getElementById('loginEmail').value.trim();
+            const password = document.getElementById('loginPassword').value.trim();
+            
+            // Validation
+            if (!email || !password) {
+                showError('loginError', 'Please fill in all fields!');
+                return;
+            }
+            
+            if (!isValidEmail(email)) {
+                showError('loginError', 'Please enter a valid email address!');
+                return;
+            }
+            
+            // Check if user exists
+            const user = usersDatabase.find(u => u.email === email && u.password === password);
+            
+            if (!user) {
+                showError('loginError', 'Account not found. Please sign up first!');
+                return;
+            }
+            
+            // Login successful
+            localStorage.setItem('heryll_loggedIn', 'true');
+            localStorage.setItem('heryll_username', user.username);
+            localStorage.setItem('heryll_email', user.email);
+            
+            // Update UI
+            loginTab.innerHTML = `<i class="fas fa-user mr-2"></i>${user.username.toUpperCase()}`;
+            hideError('loginError');
+            
+            // Show success message and close modal
+            setTimeout(() => {
+                alert(`Login successful! Welcome ${user.username}`);
+                authModal.style.display = 'none';
+                document.body.style.overflow = 'auto';
+                
+                // Show game
+                document.getElementById('login-required').style.display = 'none';
+                document.getElementById('loading-screen').style.display = 'flex';
+                document.getElementById('gameCanvas').style.display = 'block';
+                document.getElementById('controls-info').style.display = 'block';
+                
+                // Simulate game loading
+                setTimeout(() => {
+                    document.getElementById('loading-screen').style.display = 'none';
+                }, 2000);
+            }, 500);
+        });
+
+        // Signup form submission
+        submitSignup.addEventListener('click', () => {
+            const username = document.getElementById('signupUsername').value.trim();
+            const email = document.getElementById('signupEmail').value.trim();
+            const password = document.getElementById('signupPassword').value.trim();
+            const confirmPassword = document.getElementById('confirmPassword').value.trim();
+            
+            // Validation
+            if (!username || !email || !password || !confirmPassword) {
+                showError('signupError', 'Please fill in all fields!');
+                return;
+            }
+            
+            if (username.length < 3) {
+                showError('signupError', 'Username must be at least 3 characters!');
+                return;
+            }
+            
+            if (!isValidEmail(email)) {
+                showError('signupError', 'Please enter a valid email address with @ symbol!');
+                return;
+            }
+            
+            if (password.length < 6) {
+                showError('signupError', 'Password must be at least 6 characters!');
+                return;
+            }
+            
+            if (password !== confirmPassword) {
+                showError('signupError', 'Passwords do not match!');
+                return;
+            }
+            
+            // Check if email already exists
+            const existingUser = usersDatabase.find(u => u.email === email);
+            if (existingUser) {
+                showError('signupError', 'Email already registered! Please login instead.');
+                return;
+            }
+            
+            // Check if username already exists
+            const existingUsername = usersDatabase.find(u => u.username === username);
+            if (existingUsername) {
+                showError('signupError', 'Username already taken!');
+                return;
+            }
+            
+            // Create new user
+            const newUser = {
+                id: Date.now().toString(),
+                username: username,
+                email: email,
+                password: password,
+                createdAt: new Date().toISOString(),
+                catsSaved: 0,
+                timePlayed: 0,
+                level: 1
+            };
+            
+            // Add to database
+            usersDatabase.push(newUser);
+            localStorage.setItem('heryll_users', JSON.stringify(usersDatabase));
+            
+            // Auto login after signup
+            localStorage.setItem('heryll_loggedIn', 'true');
+            localStorage.setItem('heryll_username', username);
+            localStorage.setItem('heryll_email', email);
+            
+            // Show success message
+            showSuccess('signupSuccess', 'Account created successfully! Logging you in...');
+            hideError('signupError');
+            
+            // Update UI and close modal
+            setTimeout(() => {
+                loginTab.innerHTML = `<i class="fas fa-user mr-2"></i>${username.toUpperCase()}`;
+                authModal.style.display = 'none';
+                document.body.style.overflow = 'auto';
+                
+                // Show game
+                document.getElementById('login-required').style.display = 'none';
+                document.getElementById('loading-screen').style.display = 'flex';
+                document.getElementById('gameCanvas').style.display = 'block';
+                document.getElementById('controls-info').style.display = 'block';
+                
+                // Simulate game loading
+                setTimeout(() => {
+                    document.getElementById('loading-screen').style.display = 'none';
+                }, 2000);
+            }, 1500);
+        });
+
+        // Close modal with Escape key
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && authModal.style.display === 'block') {
+                authModal.style.display = 'none';
+                document.body.style.overflow = 'auto';
+                hideError('loginError');
+                hideError('signupError');
+                hideSuccess('signupSuccess');
+            }
+        });
+
+        // Initialize on page load
+        window.addEventListener('load', () => {
+            const isLoggedIn = localStorage.getItem('heryll_loggedIn');
+            const username = localStorage.getItem('heryll_username');
+            
+            if (isLoggedIn === 'true' && username) {
+                loginTab.innerHTML = `<i class="fas fa-user mr-2"></i>${username.toUpperCase()}`;
+                loginTab.classList.add('profile-tab');
+            }
+            
+            // Load users from localStorage
+            const storedUsers = localStorage.getItem('heryll_users');
+            if (storedUsers) {
+                usersDatabase = JSON.parse(storedUsers);
+            }
+        });
+    </script>
+    <script>
+    // GAME STATE OBJECT 
+    let gameState = {
+        catsSaved: 0,
+        timePlayed: 0,   // in seconds
+        level: 1
+    };
+
+    // FETCH PROGRESS (LOAD) 
+    async function loadProgressFromDB() {
+        const email = localStorage.getItem("heryll_email");
+        if (!email) return;
+
+        try {
+            const res = await fetch("http://localhost:5000/get-progress", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ email })
+            });
+
+            const data = await res.json();
+            if (data.success && data.data) {
+                gameState.catsSaved = data.data.cats_saved || 0;
+                gameState.timePlayed = data.data.time_played || 0;
+                gameState.level = data.data.level || 1;
+
+                updateStatsUI();
+            }
+
+        } catch (err) {
+            console.error("Error load progress:", err);
+        }
+    }
+
+    // SAVE PROGRESS TO DB 
+    async function saveProgressToDB() {
+        const email = localStorage.getItem("heryll_email");
+        if (!email) return;
+
+        try {
+            await fetch("http://localhost:5000/save-progress", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    email: email,
+                    catsSaved: gameState.catsSaved,
+                    timePlayed: gameState.timePlayed,
+                    level: gameState.level
+                })
+            });
+        } catch (err) {
+            console.error("Error saving progress:", err);
+        }
+    }
+
+    // UPDATE UI STATS 
+    function updateStatsUI() {
+        document.getElementById("catsSaved").textContent = gameState.catsSaved;
+        document.getElementById("timePlayed").textContent = formatTime(gameState.timePlayed);
+        document.getElementById("currentLevel").textContent = gameState.level;
+    }
+
+    // Format waktu
+    function formatTime(sec) {
+        const m = Math.floor(sec / 60).toString().padStart(2, "0");
+        const s = (sec % 60).toString().padStart(2, "0");
+        return `${m}:${s}`;
+    }
+
+    
+    // AUTO LOAD PROGRESS WHEN USER LOGIN SUKSES 
+    window.addEventListener("load", async () => {
+        const isLoggedIn = localStorage.getItem("heryll_loggedIn");
+
+        if (isLoggedIn === "true") {
+            await loadProgressFromDB();
+        }
+    });
+
+    // =======================================================
+    // === AUTO SAVE EVERY 5 SECONDS =========================
+    // =======================================================
+    setInterval(() => {
+        if (localStorage.getItem("heryll_loggedIn") === "true") {
+            saveProgressToDB();
+        }
+    }, 5000);
+
+
+    // =======================================================
+    // === GAME HOOKS (prepare untuk gamenya nanti) ==========
+    // =======================================================
+
+    // Call this when player saves a cat
+    function addCatSaved() {
+        gameState.catsSaved++;
+        updateStatsUI();
+        saveProgressToDB();
+    }
+
+    // Call every 1 second for timer
+    setInterval(() => {
+        if (localStorage.getItem("heryll_loggedIn") === "true") {
+            gameState.timePlayed++;
+            updateStatsUI();
+        }
+    }, 1000);
+
+    // Call when player reaches next level
+    function levelUp() {
+        gameState.level++;
+        updateStatsUI();
+        saveProgressToDB();
+    }
+    </script>
+    <script>
+        const API_BASE = "http://localhost:5000"; 
+
+        // HELPER: Simpan token + user ke localStorage
+        function saveAuth(token, username, email) {
+            localStorage.setItem("heryll_token", token);
+            localStorage.setItem("heryll_loggedIn", "true");
+            localStorage.setItem("heryll_username", username);
+            localStorage.setItem("heryll_email", email);
+        }
+
+        // LOGIN (backend)
+        submitLogin.addEventListener("click", async () => {
+            const email = loginEmail.value.trim();
+            const password = loginPassword.value.trim();
+
+            if (!email || !password) {
+                showError("loginError", "Please fill in all fields!");
+                return;
+            }
+
+            try {
+                const res = await fetch(`${API_BASE}/auth/login`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ email, password })
+                });
+
+                const data = await res.json();
+
+                if (!res.ok) {
+                    showError("loginError", data.message || "Login failed!");
+                    return;
+                }
+
+                // simpan token JWT & user 
+                saveAuth(data.token, data.user.username, data.user.email);
+
+                // update UI
+                loginTab.innerHTML = `<i class="fas fa-user mr-2"></i>${data.user.username.toUpperCase()}`;
+                authModal.style.display = "none";
+
+                document.getElementById("login-required").style.display = "none";
+                document.getElementById("loading-screen").style.display = "flex";
+
+                setTimeout(() => {
+                    document.getElementById("loading-screen").style.display = "none";
+                }, 2000);
+
+            } catch (err) {
+                showError("loginError", "Server error!");
+            }
+        });
+
+        // SIGNUP (backend)
+        submitSignup.addEventListener("click", async () => {
+            const username = signupUsername.value.trim();
+            const email = signupEmail.value.trim();
+            const password = signupPassword.value.trim();
+            const confirm = confirmPassword.value.trim();
+
+            if (!username || !email || !password || !confirm) {
+                showError("signupError", "Fill all fields");
+                return;
+            }
+
+            if (password !== confirm) {
+                showError("signupError", "Passwords do not match!");
+                return;
+            }
+
+            try {
+                const res = await fetch(`${API_BASE}/auth/register`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ username, email, password })
+                });
+
+                const data = await res.json();
+
+                if (!res.ok) {
+                    showError("signupError", data.message || "Signup failed!");
+                    return;
+                }
+
+                hideError("signupError");
+                showSuccess("signupSuccess", "Account created! You can login now");
+
+            } catch (err) {
+                showError("signupError", "Server error!");
+            }
+        });
+
+        // SAVE GAME PROGRESS TO BACKEND
+        async function saveProgress(level, catsSaved, timePlayed) {
+            const token = localStorage.getItem("heryll_token");
+            if (!token) return;
+
+            await fetch(`${API_BASE}/game/save`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Authorization": `Bearer ${token}`
+                },
+                body: JSON.stringify({ 
+                    level, 
+                    catsSaved, 
+                    timePlayed 
+                })
+            });
+        }
+
+        // LOAD GAME PROGRESS
+        // Dipanggil saat page load jika login
+        async function loadProgress() {
+            const token = localStorage.getItem("heryll_token");
+            if (!token) return;
+
+            const res = await fetch(`${API_BASE}/game/progress`, {
+                headers: {
+                    "Authorization": `Bearer ${token}`
+                }
+            });
+
+            const data = await res.json();
+            if (res.ok) {
+                // tampilkan progress di UI
+                document.getElementById("catsSaved").textContent = data.catsSaved;
+                document.getElementById("currentLevel").textContent = data.level;
+                document.getElementById("timePlayed").textContent = data.timePlayed;
+            }
+        }
+
+        // Auto load jika login 
+        window.addEventListener("load", loadProgress);
+
+        // EXPORT ke game.js (supaya game.js bisa memanggil)
+        // Contoh: saveProgress(currentLevel, catsSaved, time)
+        window.saveProgress = saveProgress;
+
+        </script>
+
+
+</body>
+</html>
